@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Habitarie — Habits & Calories</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #181b22;
+    --panel-2: #1f242d;
+    --line: #2a3038;
+    --text: #e7ecf3;
+    --muted: #98a2b3;
+    --accent: #5eead4;
+    --accent-2: #818cf8;
+    --warn: #fbbf24;
+    --danger: #fb7185;
+    --good: #4ade80;
+    --radius: 16px;
+    --shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1b2330 0%, var(--bg) 55%) fixed;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-size: 22px; box-shadow: var(--shadow);
+  }
+  .brand h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+  .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  .datepick {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 6px 8px;
+  }
+  .datepick button {
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px;
+    transition: .15s;
+  }
+  .datepick button:hover { border-color: var(--accent); color: var(--accent); }
+  .datepick .label { font-weight: 600; font-size: 14px; min-width: 150px; text-align: center; }
+  .datepick .today { font-size: 11px; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px){ .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .card .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 16px; }
+
+  /* Calorie ring */
+  .ring-row { display: flex; align-items: center; gap: 20px; }
+  .ring { position: relative; width: 132px; height: 132px; flex: 0 0 auto; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .center {
+    position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+  }
+  .ring .center .big { font-size: 26px; font-weight: 700; }
+  .ring .center .small { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .macros { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .macro { }
+  .macro .top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .macro .top span:last-child { color: var(--muted); }
+  .bar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; transition: width .4s ease; }
+
+  .goal-edit { margin-top: 14px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .goal-edit input {
+    width: 90px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 6px 8px; font-size: 13px;
+  }
+
+  /* Food log */
+  .addfood { display: grid; grid-template-columns: 1fr 84px 84px 84px auto; gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 540px){ .addfood { grid-template-columns: 1fr 1fr; } }
+  .addfood input {
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 9px 10px; font-size: 13px; width: 100%;
+  }
+  .addfood input:focus, .goal-edit input:focus, .addfood input::placeholder { outline: none; }
+  .addfood input:focus { border-color: var(--accent); }
+  .btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #07131a; border: none; border-radius: 10px; padding: 9px 14px;
+    font-weight: 700; font-size: 13px; cursor: pointer; transition: .15s; white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .foodlist { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+  .food {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background: var(--panel-2); border: 1px solid transparent; border-radius: 10px;
+  }
+  .food:hover { border-color: var(--line); }
+  .food .name { flex: 1; font-size: 13.5px; }
+  .food .name small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .food .kcal { font-weight: 700; font-size: 13.5px; }
+  .food .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 2px 4px; border-radius: 6px; }
+  .food .del:hover { color: var(--danger); background: rgba(251,113,133,.1); }
+
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 10px; }
+
+  /* Habits */
+  .habit-add { display: flex; gap: 8px; margin-bottom: 14px; }
+  .habit-add input {
+    flex: 1; background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 9px 10px; font-size: 13px;
+  }
+  .habit-add input:focus { outline: none; border-color: var(--accent); }
+  .habits { display: flex; flex-direction: column; gap: 8px; }
+  .habit {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--panel-2); border-radius: 12px; border: 1px solid transparent;
+  }
+  .habit.done { border-color: rgba(94,234,212,.35); background: rgba(94,234,212,.06); }
+  .check {
+    width: 26px; height: 26px; flex: 0 0 auto; border-radius: 8px;
+    border: 2px solid var(--line); cursor: pointer; display: grid; place-items: center;
+    color: transparent; font-size: 15px; transition: .15s;
+  }
+  .habit.done .check { background: var(--accent); border-color: var(--accent); color: #07131a; }
+  .habit .info { flex: 1; }
+  .habit .info .name { font-size: 14px; font-weight: 600; }
+  .habit .info .streak { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .habit .flame { color: var(--warn); }
+  .habit .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 6px; }
+  .habit .del:hover { color: var(--danger); }
+
+  /* Week strip */
+  .week { display: flex; gap: 6px; margin-top: 14px; }
+  .week .day {
+    flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px;
+    background: var(--panel-2); font-size: 11px; color: var(--muted); cursor: pointer; border: 1px solid transparent;
+  }
+  .week .day:hover { border-color: var(--line); }
+  .week .day.active { border-color: var(--accent); color: var(--text); }
+  .week .day .num { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 3px; }
+  .week .day .dot { width: 6px; height: 6px; border-radius: 99px; margin: 5px auto 0; background: var(--line); }
+  .week .day .dot.hit { background: var(--good); }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; }
+  .pill { display:inline-block; background: var(--panel-2); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🌿</div>
+      <div>
+        <h1>Habitarie</h1>
+        <p>Track habits &amp; calories, one day at a time</p>
+      </div>
+    </div>
+    <div class="datepick">
+      <button id="prevDay" aria-label="Previous day">‹</button>
+      <div>
+        <div class="label" id="dateLabel">Today</div>
+        <div class="today" id="dateSub"></div>
+      </div>
+      <button id="nextDay" aria-label="Next day">›</button>
+    </div>
+  </header>
+
+  <!-- Week strip -->
+  <div class="week" id="weekStrip"></div>
+
+  <div class="grid" style="margin-top:20px">
+    <!-- Calories -->
+    <div class="card">
+      <h2>🔥 Calories</h2>
+      <div class="sub">Log what you eat and stay on target</div>
+      <div class="ring-row">
+        <div class="ring">
+          <svg width="132" height="132" viewBox="0 0 132 132">
+            <circle cx="66" cy="66" r="58" fill="none" stroke="#2a3038" stroke-width="12"/>
+            <circle id="ringFg" cx="66" cy="66" r="58" fill="none" stroke="url(#g)" stroke-width="12"
+                    stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5eead4"/>
+                <stop offset="1" stop-color="#818cf8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="center">
+            <div>
+              <div class="big" id="kcalNum">0</div>
+              <div class="small" id="kcalSub">of 2000 kcal</div>
+            </div>
+          </div>
+        </div>
+        <div class="macros">
+          <div class="macro">
+            <div class="top"><span>Protein</span><span id="pTxt">0g</span></div>
+            <div class="bar"><i id="pBar" style="width:0%;background:#5eead4"></i></div>
+          </div>
+          <div class="macro">
+            <div class="top"><span>Carbs</span><span id="cTxt">0g</span></div>
+            <div class="bar"><i id="cBar" style="width:0%;background:#818cf8"></i></div>
+          </div>
+          <div class="macro">
+            <div class="top"><span>Fat</span><span id="fTxt">0g</span></div>
+            <div class="bar"><i id="fBar" style="width:0%;background:#fbbf24"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="goal-edit">
+        Daily goal: <input type="number" id="goalInput" min="500" max="6000" step="50" /> kcal
+        <span id="remainTag" class="pill" style="margin-left:auto"></span>
+      </div>
+    </div>
+
+    <!-- Food log -->
+    <div class="card">
+      <h2>🍽️ Food log</h2>
+      <div class="sub">Add items — protein/carbs/fat are optional</div>
+      <div class="addfood">
+        <input id="fName" placeholder="Food (e.g. Greek yogurt)" />
+        <input id="fKcal" type="number" placeholder="kcal" min="0" />
+        <input id="fP" type="number" placeholder="P (g)" min="0" />
+        <input id="fC" type="number" placeholder="C (g)" min="0" />
+        <input id="fF" type="number" placeholder="F (g)" min="0" />
+        <button class="btn" id="addFood" style="grid-column: 1 / -1">+ Add food</button>
+      </div>
+      <div class="foodlist" id="foodList"></div>
+    </div>
+  </div>
+
+  <!-- Habits -->
+  <div class="card" style="margin-top:20px">
+    <h2>✅ Habits</h2>
+    <div class="sub">Check them off daily — build streaks that stick</div>
+    <div class="habit-add">
+      <input id="habitName" placeholder="New habit (e.g. Drink 2L water)" />
+      <button class="btn" id="addHabit">+ Add habit</button>
+    </div>
+    <div class="habits" id="habitList"></div>
+  </div>
+
+  <footer>
+    <span class="pill">In-memory demo</span> &nbsp; Data lives for this session only — refresh starts fresh.
+  </footer>
+</div>
+
+<script>
+/* ---------- State (in-memory only) ---------- */
+const RING_LEN = 2 * Math.PI * 58; // 364.4
+
+const state = {
+  goal: 2000,
+  selected: dateKey(new Date()),
+  // habits: [{id, name, history: Set of dateKeys}]
+  habits: [],
+  // food: { dateKey: [{id, name, kcal, p, c, f}] }
+  food: {},
+};
+
+/* Seed with realistic sample data so it doesn't feel empty */
+(function seed(){
+  const today = new Date();
+  const mk = (name) => ({ id: uid(), name, history: new Set() });
+  const h1 = mk("Drink 2L water");
+  const h2 = mk("Workout 30 min");
+  const h3 = mk("Read 10 pages");
+  const h4 = mk("No late-night snacks");
+  // give some streaks over the last several days
+  for (let i = 1; i <= 6; i++){
+    const d = dateKey(addDays(today, -i));
+    h1.history.add(d);
+    if (i % 2 === 0) h2.history.add(d);
+    if (i <= 4) h3.history.add(d);
+  }
+  // today partly done
+  h1.history.add(dateKey(today));
+  h3.history.add(dateKey(today));
+  state.habits = [h1, h2, h3, h4];
+
+  state.food[dateKey(today)] = [
+    food("Oatmeal & banana", 320, 9, 58, 6),
+    food("Greek yogurt", 150, 17, 9, 4),
+    food("Grilled chicken salad", 430, 38, 18, 22),
+  ];
+})();
+
+/* ---------- Helpers ---------- */
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function food(name,kcal,p,c,f){ return {id:uid(),name,kcal,p,c,f}; }
+function dateKey(d){ return d.toISOString().slice(0,10); }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function parseKey(k){ const [y,m,dd]=k.split('-').map(Number); return new Date(y,m-1,dd); }
+function isToday(k){ return k === dateKey(new Date()); }
+function fmtLabel(k){
+  const d = parseKey(k);
+  return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'});
+}
+
+/* ---------- Calorie rendering ---------- */
+function foodFor(k){ return state.food[k] || (state.food[k]=[]); }
+
+function renderCalories(){
+  const items = foodFor(state.selected);
+  let kcal=0,p=0,c=0,f=0;
+  items.forEach(it=>{ kcal+=+it.kcal||0; p+=+it.p||0; c+=+it.c||0; f+=+it.f||0; });
+
+  document.getElementById('kcalNum').textContent = Math.round(kcal);
+  document.getElementById('kcalSub').textContent = `of ${state.goal} kcal`;
+
+  const pct = Math.min(kcal/state.goal, 1);
+  const fg = document.getElementById('ringFg');
+  fg.style.strokeDashoffset = RING_LEN * (1 - pct);
+  fg.style.stroke = kcal > state.goal ? "var(--danger)" : "url(#g)";
+
+  // macro goals: rough split based on calorie goal (P/C/F grams)
+  const pGoal = Math.round(state.goal*0.30/4);
+  const cGoal = Math.round(state.goal*0.45/4);
+  const fGoal = Math.round(state.goal*0.25/9);
+  setMacro('p', p, pGoal); setMacro('c', c, cGoal); setMacro('f', f, fGoal);
+
+  const remain = state.goal - kcal;
+  const tag = document.getElementById('remainTag');
+  if (remain >= 0){ tag.textContent = `${Math.round(remain)} kcal left`; tag.style.color='var(--good)'; }
+  else { tag.textContent = `${Math.round(-remain)} kcal over`; tag.style.color='var(--danger)'; }
+
+  // list
+  const list = document.getElementById('foodList');
+  list.innerHTML = '';
+  if (!items.length){
+    list.innerHTML = '<div class="empty">No food logged yet. Add your first item above. 🥗</div>';
+  } else {
+    items.forEach(it=>{
+      const row = document.createElement('div');
+      row.className = 'food';
+      const macros = [
+        it.p?`${it.p}P`:null, it.c?`${it.c}C`:null, it.f?`${it.f}F`:null
+      ].filter(Boolean).join(' · ');
+      row.innerHTML = `
+        <div class="name">${escapeHtml(it.name)}${macros?`<small>${macros}</small>`:''}</div>
+        <div class="kcal">${Math.round(it.kcal)} kcal</div>
+        <button class="del" title="Remove">✕</button>`;
+      row.querySelector('.del').onclick = ()=>{
+        state.food[state.selected] = items.filter(x=>x.id!==it.id);
+        render();
+      };
+      list.appendChild(row);
+    });
+  }
+}
+function setMacro(key,val,goal){
+  document.getElementById(key+'Txt').textContent = `${Math.round(val)}g`;
+  document.getElementById(key+'Bar').style.width = Math.min(val/goal*100,100)+'%';
+}
+
+/* ---------- Habits ---------- */
+function streakFor(habit, uptoKey){
+  // count consecutive days ending at uptoKey that are checked
+  let s=0; let d=parseKey(uptoKey);
+  while (habit.history.has(dateKey(d))){ s++; d=addDays(d,-1); }
+  return s;
+}
+function renderHabits(){
+  const list = document.getElementById('habitList');
+  list.innerHTML='';
+  if (!state.habits.length){
+    list.innerHTML='<div class="empty">No habits yet. Add one above to get started. 🌱</div>';
+    return;
+  }
+  state.habits.forEach(h=>{
+    const done = h.history.has(state.selected);
+    const streak = streakFor(h, state.selected);
+    const row = document.createElement('div');
+    row.className = 'habit'+(done?' done':'');
+    row.innerHTML = `
+      <div class="check">✓</div>
+      <div class="info">
+        <div class="name">${escapeHtml(h.name)}</div>
+        <div class="streak">${streak>0?`<span class="flame">🔥</span> ${streak} day streak`:'Not started — check it off!'}</div>
+      </div>
+      <button class="del" title="Delete habit">🗑</button>`;
+    row.querySelector('.check').onclick = ()=>{
+      if (h.history.has(state.selected)) h.history.delete(state.selected);
+      else h.history.add(state.selected);
+      render();
+    };
+    row.querySelector('.del').onclick = ()=>{
+      state.habits = state.habits.filter(x=>x.id!==h.id);
+      render();
+    };
+    list.appendChild(row);
+  });
+}
+
+/* ---------- Week strip ---------- */
+function renderWeek(){
+  const strip = document.getElementById('weekStrip');
+  strip.innerHTML='';
+  const today = new Date();
+  for (let i=6;i>=0;i--){
+    const d = addDays(today,-i);
+    const k = dateKey(d);
+    const hitAll = state.habits.length>0 && state.habits.every(h=>h.history.has(k));
+    const any = state.habits.some(h=>h.history.has(k));
+    const el = document.createElement('div');
+    el.className='day'+(k===state.selected?' active':'');
+    el.innerHTML = `
+      ${d.toLocaleDateString(undefined,{weekday:'short'})}
+      <div class="num">${d.getDate()}</div>
+      <div class="dot ${any?'hit':''}" style="${hitAll?'background:#4ade80':''}"></div>`;
+    el.onclick = ()=>{ state.selected=k; render(); };
+    strip.appendChild(el);
+  }
+}
+
+/* ---------- Date controls ---------- */
+function renderDate(){
+  document.getElementById('dateLabel').textContent = isToday(state.selected)?'Today':fmtLabel(state.selected);
+  document.getElementById('dateSub').textContent = isToday(state.selected)?fmtLabel(state.selected):'';
+}
+
+/* ---------- Master render ---------- */
+function render(){ renderDate(); renderWeek(); renderCalories(); renderHabits(); }
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- Events ---------- */
+document.getElementById('prevDay').onclick = ()=>{ state.selected=dateKey(addDays(parseKey(state.selected),-1)); render(); };
+document.getElementById('nextDay').onclick = ()=>{ state.selected=dateKey(addDays(parseKey(state.selected),1)); render(); };
+
+const goalInput = document.getElementById('goalInput');
+goalInput.value = state.goal;
+goalInput.oninput = ()=>{ state.goal = Math.max(500, +goalInput.value||2000); renderCalories(); };
+
+function addFoodFromForm(){
+  const name = document.getElementById('fName').value.trim();
+  const kcal = +document.getElementById('fKcal').value;
+  if (!name || !kcal){ document.getElementById('fName').focus(); return; }
+  foodFor(state.selected).push(food(
+    name, kcal,
+    +document.getElementById('fP').value||0,
+    +document.getElementById('fC').value||0,
+    +document.getElementById('fF').value||0
+  ));
+  ['fName','fKcal','fP','fC','fF'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fName').focus();
+  render();
+}
+document.getElementById('addFood').onclick = addFoodFromForm;
+document.querySelectorAll('.addfood input').forEach(inp=>{
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') addFoodFromForm(); });
+});
+
+function addHabitFromForm(){
+  const name = document.getElementById('habitName').value.trim();
+  if (!name) return;
+  state.habits.push({ id:uid(), name, history:new Set() });
+  document.getElementById('habitName').value='';
+  render();
+}
+document.getElementById('addHabit').onclick = addHabitFromForm;
+document.getElementById('habitName').addEventListener('keydown', e=>{ if(e.key==='Enter') addHabitFromForm(); });
+
+render();
+</script>
+</body>
+</html>
