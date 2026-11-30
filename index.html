@@ -91,11 +91,12 @@
   }
 
   /* Food log */
-  .addfood { display: grid; grid-template-columns: 1fr 84px 84px 84px auto; gap: 8px; margin-bottom: 14px; }
-  @media (max-width: 540px){ .addfood { grid-template-columns: 1fr 1fr; } }
+  .addfood { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .addfood #fName { grid-column: 1 / -1; }
+  @media (max-width: 540px){ .addfood { grid-template-columns: 1fr 1fr; } .addfood #fName { grid-column: auto; } }
   .addfood input {
     background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
-    border-radius: 10px; padding: 9px 10px; font-size: 13px; width: 100%;
+    border-radius: 10px; padding: 9px 10px; font-size: 13px; width: 100%; min-width: 0;
   }
   .addfood input:focus, .goal-edit input:focus, .addfood input::placeholder { outline: none; }
   .addfood input:focus { border-color: var(--accent); }
