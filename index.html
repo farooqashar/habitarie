@@ -55,6 +55,7 @@
     transition: .15s;
   }
   .datepick button:hover { border-color: var(--accent); color: var(--accent); }
+  .datepick button:disabled { opacity: .35; cursor: default; border-color: var(--line); color: var(--text); }
   .datepick .label { font-weight: 600; font-size: 14px; min-width: 150px; text-align: center; }
   .datepick .today { font-size: 11px; color: var(--muted); }
 
@@ -437,6 +438,9 @@ function renderWeek(){
 function renderDate(){
   document.getElementById('dateLabel').textContent = isToday(state.selected)?'Today':fmtLabel(state.selected);
   document.getElementById('dateSub').textContent = isToday(state.selected)?fmtLabel(state.selected):'';
+  const next = document.getElementById('nextDay');
+  next.disabled = state.selected >= dateKey(new Date());
+  next.setAttribute('aria-disabled', String(next.disabled));
 }
 
 /* ---------- Master render ---------- */
@@ -446,7 +450,10 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<
 
 /* ---------- Events ---------- */
 document.getElementById('prevDay').onclick = ()=>{ state.selected=dateKey(addDays(parseKey(state.selected),-1)); render(); };
-document.getElementById('nextDay').onclick = ()=>{ state.selected=dateKey(addDays(parseKey(state.selected),1)); render(); };
+document.getElementById('nextDay').onclick = ()=>{
+  if (state.selected >= dateKey(new Date())) return; // never step past today
+  state.selected=dateKey(addDays(parseKey(state.selected),1)); render();
+};
 
 const goalInput = document.getElementById('goalInput');
 goalInput.value = state.goal;
