@@ -312,7 +312,8 @@ const state = {
 /* ---------- Helpers ---------- */
 function uid(){ return Math.random().toString(36).slice(2,9); }
 function food(name,kcal,p,c,f){ return {id:uid(),name,kcal,p,c,f}; }
-function dateKey(d){ return d.toISOString().slice(0,10); }
+// Keys are local calendar dates (YYYY-MM-DD), matching parseKey and addDays, which also work in local time.
+function dateKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
 function parseKey(k){ const [y,m,dd]=k.split('-').map(Number); return new Date(y,m-1,dd); }
 function isToday(k){ return k === dateKey(new Date()); }
