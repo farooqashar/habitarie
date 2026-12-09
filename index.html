@@ -420,8 +420,12 @@ function renderWeek(){
   const strip = document.getElementById('weekStrip');
   strip.innerHTML='';
   const today = new Date();
+  // Page back in whole weeks so the strip always contains the selected day
+  // (the newest page is the 7 days ending today; never shows future days).
+  const daysBack = Math.round((parseKey(dateKey(today)) - parseKey(state.selected)) / 864e5);
+  const end = addDays(today, -7*Math.max(0, Math.floor(daysBack/7)));
   for (let i=6;i>=0;i--){
-    const d = addDays(today,-i);
+    const d = addDays(end,-i);
     const k = dateKey(d);
     const doneCount = state.habits.filter(h=>h.history.has(k)).length;
     const hitAll = state.habits.length>0 && doneCount===state.habits.length;
