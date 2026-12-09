@@ -394,13 +394,21 @@ function renderHabits(){
   state.habits.forEach(h=>{
     const done = h.history.has(state.selected);
     const streak = streakFor(h, state.selected);
+    // Today isn't over yet: an unchecked today doesn't break the run that ended yesterday.
+    const pending = !done && isToday(state.selected)
+      ? streakFor(h, dateKey(addDays(parseKey(state.selected), -1))) : 0;
+    const streakText = streak>0 ? `<span class="flame">🔥</span> ${streak} day streak`
+      : pending>0 ? `<span class="flame">🔥</span> ${pending} day streak — check in today to keep it`
+      : !h.history.size ? 'Not started — check it off!'
+      : isToday(state.selected) ? 'Streak ended — start again today'
+      : 'No streak on this day';
     const row = document.createElement('div');
     row.className = 'habit'+(done?' done':'');
     row.innerHTML = `
       <div class="check">✓</div>
       <div class="info">
         <div class="name">${escapeHtml(h.name)}</div>
-        <div class="streak">${streak>0?`<span class="flame">🔥</span> ${streak} day streak`:'Not started — check it off!'}</div>
+        <div class="streak">${streakText}</div>
       </div>
       <button class="del" title="Delete habit">🗑</button>`;
     row.querySelector('.check').onclick = ()=>{
