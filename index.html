@@ -333,7 +333,7 @@ function renderCalories(){
   document.getElementById('kcalNum').textContent = Math.round(kcal);
   document.getElementById('kcalSub').textContent = `of ${state.goal} kcal`;
 
-  const pct = Math.min(kcal/state.goal, 1);
+  const pct = Math.min(Math.max(kcal/state.goal, 0), 1);
   const fg = document.getElementById('ringFg');
   fg.style.strokeDashoffset = RING_LEN * (1 - pct);
   fg.style.stroke = kcal > state.goal ? "var(--danger)" : "url(#g)";
@@ -375,7 +375,7 @@ function renderCalories(){
 }
 function setMacro(key,val,goal){
   document.getElementById(key+'Txt').textContent = `${Math.round(val)}g`;
-  document.getElementById(key+'Bar').style.width = Math.min(val/goal*100,100)+'%';
+  document.getElementById(key+'Bar').style.width = Math.min(Math.max(val/goal*100,0),100)+'%';
 }
 
 /* ---------- Habits ---------- */
@@ -476,18 +476,17 @@ document.getElementById('nextDay').onclick = ()=>{
 
 const goalInput = document.getElementById('goalInput');
 goalInput.value = state.goal;
-goalInput.oninput = ()=>{ state.goal = Math.max(500, +goalInput.value||2000); renderCalories(); };
+// Keep the goal inside the input's own min/max (500–6000) and show the clamped value once editing ends.
+goalInput.oninput = ()=>{ state.goal = Math.min(6000, Math.max(500, +goalInput.value||2000)); renderCalories(); };
+goalInput.onchange = ()=>{ goalInput.value = state.goal; };
 
 function addFoodFromForm(){
   const name = document.getElementById('fName').value.trim();
   const kcal = +document.getElementById('fKcal').value;
-  if (!name || !kcal){ document.getElementById('fName').focus(); return; }
-  foodFor(state.selected).push(food(
-    name, kcal,
-    +document.getElementById('fP').value||0,
-    +document.getElementById('fC').value||0,
-    +document.getElementById('fF').value||0
-  ));
+  if (!name){ document.getElementById('fName').focus(); return; }
+  if (!Number.isFinite(kcal) || kcal <= 0){ document.getElementById('fKcal').focus(); return; }
+  const grams = id => { const v = +document.getElementById(id).value; return Number.isFinite(v) && v > 0 ? v : 0; };
+  foodFor(state.selected).push(food(name, kcal, grams('fP'), grams('fC'), grams('fF')));
   ['fName','fKcal','fP','fC','fF'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fName').focus();
   render();
