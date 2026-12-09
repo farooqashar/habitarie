@@ -101,7 +101,7 @@
     border-radius: 10px; padding: 9px 10px; font-size: 13px; width: 100%; min-width: 0;
   }
   .addfood input:focus, .goal-edit input:focus, .addfood input::placeholder { outline: none; }
-  .addfood input:focus { border-color: var(--accent); }
+  .addfood input:focus, .goal-edit input:focus { border-color: var(--accent); }
   .btn {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #07131a; border: none; border-radius: 10px; padding: 9px 14px;
@@ -120,7 +120,7 @@
   .food .name { flex: 1; font-size: 13.5px; }
   .food .name small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
   .food .kcal { font-weight: 700; font-size: 13.5px; }
-  .food .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 2px 4px; border-radius: 6px; }
+  .food .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 2px 4px; border-radius: 6px; min-width: 32px; min-height: 32px; }
   .food .del:hover { color: var(--danger); background: rgba(251,113,133,.1); }
 
   .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 10px; }
@@ -142,13 +142,15 @@
     width: 26px; height: 26px; flex: 0 0 auto; border-radius: 8px;
     border: 2px solid var(--line); cursor: pointer; display: grid; place-items: center;
     color: transparent; font-size: 15px; transition: .15s;
+    background: none; padding: 0; font-family: inherit;
   }
   .habit.done .check { background: var(--accent); border-color: var(--accent); color: #07131a; }
   .habit .info { flex: 1; }
   .habit .info .name { font-size: 14px; font-weight: 600; }
   .habit .info .streak { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .habit .flame { color: var(--warn); }
-  .habit .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 6px; }
+  .habit .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 6px; min-width: 32px; min-height: 32px; }
+  .check:focus-visible, .week .day:focus-visible, .del:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .habit .del:hover { color: var(--danger); }
 
   /* Week strip */
@@ -156,11 +158,12 @@
   .week .day {
     flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px;
     background: var(--panel-2); font-size: 11px; color: var(--muted); cursor: pointer; border: 1px solid transparent;
+    font-family: inherit; line-height: inherit;
   }
   .week .day:hover { border-color: var(--line); }
   .week .day.active { border-color: var(--accent); color: var(--text); }
-  .week .day .num { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 3px; }
-  .week .day .dot { width: 6px; height: 6px; border-radius: 99px; margin: 5px auto 0; background: var(--line); }
+  .week .day .num { display: block; font-size: 15px; font-weight: 700; color: var(--text); margin-top: 3px; }
+  .week .day .dot { display: block; width: 6px; height: 6px; border-radius: 99px; margin: 5px auto 0; background: var(--line); }
   .week .day .dot.hit { background: var(--good); }
   .week .day .dot.all { background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 0 2px var(--panel-2), 0 0 0 3.5px var(--accent); }
 
@@ -232,7 +235,7 @@
         </div>
       </div>
       <div class="goal-edit">
-        Daily goal: <input type="number" id="goalInput" min="500" max="6000" step="50" /> kcal
+        <label for="goalInput">Daily goal:</label> <input type="number" id="goalInput" min="500" max="6000" step="50" /> kcal
         <span id="remainTag" class="pill" style="margin-left:auto"></span>
       </div>
     </div>
@@ -242,11 +245,11 @@
       <h2>🍽️ Food log</h2>
       <div class="sub">Add items — protein/carbs/fat are optional</div>
       <div class="addfood">
-        <input id="fName" placeholder="Food (e.g. Greek yogurt)" />
-        <input id="fKcal" type="number" placeholder="kcal" min="0" />
-        <input id="fP" type="number" placeholder="P (g)" min="0" />
-        <input id="fC" type="number" placeholder="C (g)" min="0" />
-        <input id="fF" type="number" placeholder="F (g)" min="0" />
+        <input id="fName" placeholder="Food (e.g. Greek yogurt)" aria-label="Food name" />
+        <input id="fKcal" type="number" placeholder="kcal" min="0" aria-label="Calories (kcal)" />
+        <input id="fP" type="number" placeholder="P (g)" min="0" aria-label="Protein (g)" />
+        <input id="fC" type="number" placeholder="C (g)" min="0" aria-label="Carbs (g)" />
+        <input id="fF" type="number" placeholder="F (g)" min="0" aria-label="Fat (g)" />
         <button class="btn" id="addFood" style="grid-column: 1 / -1">+ Add food</button>
       </div>
       <div class="foodlist" id="foodList"></div>
@@ -258,7 +261,7 @@
     <h2>✅ Habits</h2>
     <div class="sub">Check them off daily — build streaks that stick</div>
     <div class="habit-add">
-      <input id="habitName" placeholder="New habit (e.g. Drink 2L water)" />
+      <input id="habitName" placeholder="New habit (e.g. Drink 2L water)" aria-label="New habit name" />
       <button class="btn" id="addHabit">+ Add habit</button>
     </div>
     <div class="habits" id="habitList"></div>
@@ -363,7 +366,7 @@ function renderCalories(){
       row.innerHTML = `
         <div class="name">${escapeHtml(it.name)}${macros?`<small>${macros}</small>`:''}</div>
         <div class="kcal">${Math.round(it.kcal)} kcal</div>
-        <button class="del" title="Remove">✕</button>`;
+        <button class="del" title="Remove" aria-label="Remove ${escapeHtml(it.name)}">✕</button>`;
       row.querySelector('.del').onclick = ()=>{
         state.food[state.selected] = items.filter(x=>x.id!==it.id);
         render();
@@ -397,16 +400,17 @@ function renderHabits(){
     const row = document.createElement('div');
     row.className = 'habit'+(done?' done':'');
     row.innerHTML = `
-      <div class="check">✓</div>
+      <button type="button" class="check" role="checkbox" aria-checked="${done}" aria-label="${escapeHtml(h.name)}" data-id="${h.id}">✓</button>
       <div class="info">
         <div class="name">${escapeHtml(h.name)}</div>
         <div class="streak">${streak>0?`<span class="flame">🔥</span> ${streak} day streak`:'Not started — check it off!'}</div>
       </div>
-      <button class="del" title="Delete habit">🗑</button>`;
+      <button class="del" title="Delete habit" aria-label="Delete habit ${escapeHtml(h.name)}">🗑</button>`;
     row.querySelector('.check').onclick = ()=>{
       if (h.history.has(state.selected)) h.history.delete(state.selected);
       else h.history.add(state.selected);
       render();
+      list.querySelector(`.check[data-id="${h.id}"]`)?.focus(); // keep keyboard focus on the re-rendered box
     };
     row.querySelector('.del').onclick = ()=>{
       state.habits = state.habits.filter(x=>x.id!==h.id);
@@ -431,15 +435,18 @@ function renderWeek(){
     const doneCount = state.habits.filter(h=>h.history.has(k)).length;
     const hitAll = state.habits.length>0 && doneCount===state.habits.length;
     const any = doneCount>0;
-    const el = document.createElement('div');
+    const el = document.createElement('button');
+    el.type = 'button';
     el.className='day'+(k===state.selected?' active':'');
+    el.setAttribute('aria-pressed', String(k===state.selected));
+    if (isToday(k)) el.setAttribute('aria-current', 'date');
     el.title = `${doneCount} of ${state.habits.length} habits done`;
     el.setAttribute('aria-label', `${d.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'})}: ${el.title}`);
     el.innerHTML = `
       ${d.toLocaleDateString(undefined,{weekday:'short'})}
-      <div class="num">${d.getDate()}</div>
-      <div class="dot${any?' hit':''}${hitAll?' all':''}"></div>`;
-    el.onclick = ()=>{ state.selected=k; render(); };
+      <span class="num">${d.getDate()}</span>
+      <span class="dot${any?' hit':''}${hitAll?' all':''}"></span>`;
+    el.onclick = ()=>{ state.selected=k; render(); strip.querySelector('.day.active')?.focus(); };
     strip.appendChild(el);
   }
 }
